@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#d0112b" />
+    <meta name="description" content="Delhivery HR & Operations Admin Panel" />
+    <meta name="application-name" content="Delhivery Ops" />
+
+    <!-- ── Favicon ───────────────────────────────────────────── -->
+    <link rel="icon"             type="image/svg+xml"  href="/favicon.svg" />
+    <link rel="shortcut icon"    type="image/svg+xml"  href="/favicon.svg" />
+    <link rel="apple-touch-icon"                       href="/delhivery-logo.jpg" />
+
+    <!-- ── OG / Social preview ───────────────────────────────── -->
+    <meta property="og:title"       content="Delhivery | HR & Operations" />
+    <meta property="og:description" content="HR & Operations Admin Panel" />
+    <meta property="og:image"       content="/delhivery-logo.jpg" />
+    <meta property="og:type"        content="website" />
+
+    <!-- ── Page title ────────────────────────────────────────── -->
+    <title>Delhivery | HR &amp; Operations</title>
+
+    <!-- ── Google Fonts: Sora (headings) + DM Sans (body) ───── -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ── Reset ───────────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html {
+        font-size: 15px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-weight: 500;
+        line-height: 1.65;
+        color: #111827;
+        background: #f3f4f8;
+        letter-spacing: -0.01em;
+      }
+
+      /* ── Headings — Sora ─────────────────────────────────── */
+      h1, h2, h3, h4, h5, h6 {
+        font-family: 'Sora', 'DM Sans', ui-sans-serif, sans-serif;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        margin: 0;
+      }
+
+      button, input, select, textarea {
+        font-family: inherit;
+        letter-spacing: inherit;
+      }
+
+      /* -- Global focus ring */
+      :focus-visible {
+        outline: 2.5px solid #d0112b;
+        outline-offset: 2px;
+        border-radius: 6px;
+      }
+      /* -- Smooth transitions for interactive elements */
+      a, button {
+        transition: background 0.15s ease, color 0.15s ease,
+                    border-color 0.15s ease, box-shadow 0.15s ease,
+                    opacity 0.15s ease;
+      }
+      input, select, textarea {
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #d0112b !important;
+        box-shadow: 0 0 0 3px rgba(208, 17, 43, 0.12);
+      }
+
+      /* ── Scrollbar ───────────────────────────────────────── */
+      ::-webkit-scrollbar        { width: 5px; height: 5px; }
+      ::-webkit-scrollbar-track  { background: transparent; }
+      ::-webkit-scrollbar-thumb  { background: #d1d5db; border-radius: 99px; }
+      ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+      /* ── Selection ───────────────────────────────────────── */
+      ::selection { background: #fecdd3; color: #9f1239; }
+
+      /* ── Loading splash (shown before React mounts) ──────── */
+      #root:empty::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f3f4f8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
