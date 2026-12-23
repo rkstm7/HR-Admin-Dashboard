@@ -767,6 +767,146 @@ function doGet(e) {
       sh.deleteRow(ri); return respond({ success:true });
     }
 
+    // ══════════════════════════════════════════════════════════
+    //  PUBLIC FORM SUBMISSIONS (FE + JL)
+    // ══════════════════════════════════════════════════════════
+
+    if (action === 'submitFEPublicForm') {
+      var d  = JSON.parse(p.data || '{}');
+      var sh = getSheet('FESupportRequests');
+      var reqId = 'FE-REQ-' + Date.now();
+      var now   = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+
+      // Try to match employee from FEMaster by ID or phone
+      var empName = '';
+      var empId   = (d.employeeId || '').trim();
+      var dept    = '';
+      var center  = '';
+      try {
+        var master = toObjects(getSheet('FEMaster'));
+        var match  = master.filter(function(r){
+          return (empId && r.employeeid && r.employeeid.toLowerCase() === empId.toLowerCase()) ||
+                 (d.phone && r.phone && r.phone.replace(/\D/g,'') === (d.phone||'').replace(/\D/g,''));
+        })[0];
+        if (match) {
+          empName = match.name           || '';
+          empId   = match.employeeid     || empId;
+          center  = match.center         || '';
+          dept    = match.department     || '';   // FM / LM — from FEMaster
+        }
+      } catch(x) {}
+
+      // Fallback: use whatever the user typed
+      if (!empName) empName = empId || d.phone || 'Unknown';
+      if (!dept)    dept    = 'FE';   // default if master record not found
+
+      // Format attendanceDate: "2026-12-23" → "23 Dec 2026"
+      // Prefix with apostrophe so GSheet stores as text, not a Date object
+      var rawDate = d.attendanceDate || '';
+      var fmtDate = rawDate;
+      try {
+        if (rawDate && rawDate.indexOf('T') === -1 && rawDate.indexOf(' ') === -1) {
+          var parts  = rawDate.split('-');
+          var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          fmtDate = parts[2] + ' ' + months[parseInt(parts[1],10)-1] + ' ' + parts[0];
+        }
+      } catch(x) {}
+
+      var statusLabel = d.status === 'P' ? 'Present — Attendance not marked'
+                      : d.status === 'A' ? 'Absent — Incorrect absent marking'
+                      : 'Unknown — Status unclear';
+
+      sh.appendRow([
+        genId('FE'),   // id
+        reqId,         // requestId
+        empId,         // employeeId
+        empName,       // employeeName
+        dept,          // department  → always 'FE'
+        center,        // center
+        fmtDate,       // attendanceDate  → "23 Dec 2026"
+        statusLabel,   // issue
+        'Pending',     // status
+        now,           // submittedOn
+        d.remark || '',// remarks
+        '',            // resolvedOn
+        '',            // resolvedBy
+      ]);
+      sh.autoResizeColumns(1, sh.getLastColumn());
+
+      // Mirror to master SupportRequests
+      var sr = getSheet('SupportRequests');
+      sr.appendRow([genId('SR'), reqId, empId, empName, 'FE', center,
+        fmtDate, statusLabel, 'Pending', now, d.remark||'','','']);
+
+      return respond({ success:true, requestId: reqId });
+    }
+
+    if (action === 'submitJLPublicForm') {
+      var d  = JSON.parse(p.data || '{}');
+      var sh = getSheet('JLSupportRequests');
+      var reqId = 'JL-REQ-' + Date.now();
+      var now   = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+
+      var empName    = '';
+      var empId      = (d.employeeId || '').trim();
+      var workerType = 'JL';
+      var center     = '';
+      try {
+        var master = toObjects(getSheet('JLMaster'));
+        var match  = master.filter(function(r){
+          return (empId && r.employeeid && r.employeeid.toLowerCase() === empId.toLowerCase()) ||
+                 (d.phone && r.mobile && r.mobile.replace(/\D/g,'') === (d.phone||'').replace(/\D/g,''));
+        })[0];
+        if (match) {
+          empName    = match.name       || '';
+          empId      = match.employeeid || empId;
+          center     = match.center     || '';
+          // JLMaster has no workerType column — 'JL' is the role itself
+        }
+      } catch(x) {}
+
+      if (!empName) empName = empId || d.phone || 'Unknown';
+
+      // Format attendanceDate: "2026-12-23" → "23 Dec 2026"
+      var rawDate = d.attendanceDate || '';
+      var fmtDate = rawDate;
+      try {
+        if (rawDate && rawDate.indexOf('T') === -1 && rawDate.indexOf(' ') === -1) {
+          var parts  = rawDate.split('-');
+          var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          fmtDate = parts[2] + ' ' + months[parseInt(parts[1],10)-1] + ' ' + parts[0];
+        }
+      } catch(x) {}
+
+      var statusLabel = d.status === 'P' ? 'Present — Attendance not marked'
+                      : d.status === 'A' ? 'Absent — Incorrect absent marking'
+                      : 'Unknown — Status unclear';
+
+      sh.appendRow([
+        genId('JL'),   // id
+        reqId,         // requestId
+        empId,         // employeeId
+        empName,       // employeeName
+        workerType,    // workerType → always 'JL'
+        center,        // center
+        fmtDate,       // attendanceDate → "23 Dec 2026"
+        statusLabel,   // issue
+        'Pending',     // status
+        now,           // submittedOn
+        d.remark || '',// remarks
+        '',            // resolvedOn
+        '',            // resolvedBy
+      ]);
+      sh.autoResizeColumns(1, sh.getLastColumn());
+
+      // Mirror to master SupportRequests
+      var sr = getSheet('SupportRequests');
+      sr.appendRow([genId('SR'), reqId, empId, empName, 'JL', center,
+        fmtDate, statusLabel, 'Pending', now, d.remark||'','','']);
+
+      return respond({ success:true, requestId: reqId });
+    }
+
     if (action === 'getResolvedRequests') {
       var fe = toObjects(getSheet('FESupportRequests')).filter(function(r){ return r.status==='Resolved'; }).map(function(r){ return Object.assign(mapRequest(r),{type:'FE'}); });
       var jl = toObjects(getSheet('JLSupportRequests')).filter(function(r){ return r.status==='Resolved'; }).map(function(r){ return Object.assign(mapRequest(r),{type:'JL'}); });

@@ -731,13 +731,35 @@ export async function deleteSupportRequest(id) {
 }
 
 // ─────────────────────────────────────────────────────────────
+//  SUPPORT DATE SANITIZER
+// ─────────────────────────────────────────────────────────────
+
+/** GSheet sometimes converts "23 Dec 2026" to a JS Date string.
+ *  This pulls just the date part back as "23 Dec 2026". */
+function sanitizeDate(val) {
+  if (!val) return '';
+  // Already clean "23 Dec 2026" format
+  if (/^\d{1,2} [A-Za-z]{3} \d{4}$/.test(val.trim())) return val.trim();
+  // ISO or JS Date string — parse and reformat
+  try {
+    const d = new Date(val);
+    if (!isNaN(d.getTime())) {
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+  } catch { /* fall through */ }
+  return val;
+}
+
+// ─────────────────────────────────────────────────────────────
 //  FE SUPPORT REQUESTS
 // ─────────────────────────────────────────────────────────────
 
 export async function fetchFESupportRequests() {
   try {
     const data = await scriptCall({ action: 'getFESupportRequests' });
-    if (Array.isArray(data) && data.length) return data;
+    if (Array.isArray(data) && data.length)
+      return data.map(r => ({ ...r, attendanceDate: sanitizeDate(r.attendanceDate) }));
     return [];
   } catch (e) {
     console.error('fetchFESupportRequests:', e.message);
@@ -764,7 +786,8 @@ export async function deleteFERequest(id) {
 export async function fetchJLSupportRequests() {
   try {
     const data = await scriptCall({ action: 'getJLSupportRequests' });
-    if (Array.isArray(data) && data.length) return data;
+    if (Array.isArray(data) && data.length)
+      return data.map(r => ({ ...r, attendanceDate: sanitizeDate(r.attendanceDate) }));
     return [];
   } catch (e) {
     console.error('fetchJLSupportRequests:', e.message);
@@ -961,5 +984,21 @@ export async function updateInventoryItem(data) {
 export async function deleteInventoryItem(id) {
   const res = await scriptCall({ action: 'deleteInventoryItem', itemId: id });
   if (res?.success === false) throw new Error(res.error || 'Delete inventory item failed');
+  return res;
+}
+
+// ─────────────────────────────────────────────────────────────
+//  PUBLIC FORM SUBMISSIONS
+// ─────────────────────────────────────────────────────────────
+
+export async function submitFEPublicForm(data) {
+  const res = await scriptCall({ action: 'submitFEPublicForm', data: JSON.stringify(data) });
+  if (res?.success === false) throw new Error(res.error || 'Submit FE form failed');
+  return res;
+}
+
+export async function submitJLPublicForm(data) {
+  const res = await scriptCall({ action: 'submitJLPublicForm', data: JSON.stringify(data) });
+  if (res?.success === false) throw new Error(res.error || 'Submit JL form failed');
   return res;
 }

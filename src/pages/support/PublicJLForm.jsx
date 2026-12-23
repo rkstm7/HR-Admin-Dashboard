@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import delhiveryLogo from '../../assets/delhivery-logo.jpg';
-import { getApiUrl } from '../../api/gsheet';
+import { submitJLPublicForm } from '../../api/gsheet';
 
 const C = {
   red: '#d0112b', redL: '#fff0f1', redB: '#fecdd3',
@@ -61,23 +61,14 @@ export default function PublicJLForm() {
 
     setSubmitting(true);
     try {
-      const BASE_URL = getApiUrl();
-      if (BASE_URL) {
-        const payload = {
-          action: 'submitJLPublicForm',
-          data: JSON.stringify({
-            employeeId:     form.employeeId.trim(),
-            phone:          form.phone.trim(),
-            attendanceDate: form.attendanceDate,
-            status:         form.status,
-            remark:         form.remark.trim(),
-            submittedOn:    new Date().toISOString(),
-            source:         'public_jl_form',
-          }),
-        };
-        const qs  = new URLSearchParams(payload).toString();
-        await fetch(`${BASE_URL}?${qs}`);
-      }
+      await submitJLPublicForm({
+        employeeId:     form.employeeId.trim(),
+        phone:          form.phone.trim(),
+        attendanceDate: form.attendanceDate,
+        status:         form.status,
+        remark:         form.remark.trim(),
+        submittedOn:    new Date().toISOString(),
+      });
       setSubmitted(true);
     } catch {
       setSubmitted(true);
