@@ -775,14 +775,16 @@ function Pagination({ page, total, perPage, onChange }) {
           style={{ width:30, height:30, borderRadius:6, border:`1px solid ${C.border}`, background:'#f9fafb', cursor: page<=1?'not-allowed':'pointer', color: page<=1?'#d1d5db':C.dark, fontSize:14, display:'flex', alignItems:'center', justifyContent:'center' }}>
           <FiChevronLeft size={14} />
         </button>
-        {Array.from({ length: pages }, (_, i) => i + 1).map(p => (
-          <button key={p} onClick={() => onChange(p)}
-            style={{ width:30, height:30, borderRadius:6, border:`1px solid ${p===page?C.red:C.border}`,
-              background: p===page ? C.red : '#f9fafb', color: p===page ? '#fff' : C.dark,
-              cursor:'pointer', fontWeight: p===page ? 700 : 400, fontSize:13 }}>
-            {p}
-          </button>
-        ))}
+        <span className="jl-att-pagination-pages" style={{ display:'flex', gap:4 }}>
+          {Array.from({ length: pages }, (_, i) => i + 1).map(p => (
+            <button key={p} onClick={() => onChange(p)}
+              style={{ width:30, height:30, borderRadius:6, border:`1px solid ${p===page?C.red:C.border}`,
+                background: p===page ? C.red : '#f9fafb', color: p===page ? '#fff' : C.dark,
+                cursor:'pointer', fontWeight: p===page ? 700 : 400, fontSize:13 }}>
+              {p}
+            </button>
+          ))}
+        </span>
         <button onClick={() => onChange(page + 1)} disabled={page >= pages}
           style={{ width:30, height:30, borderRadius:6, border:`1px solid ${C.border}`, background:'#f9fafb', cursor: page>=pages?'not-allowed':'pointer', color: page>=pages?'#d1d5db':C.dark, fontSize:14, display:'flex', alignItems:'center', justifyContent:'center' }}>
           <FiChevronRight size={14} />
@@ -925,7 +927,12 @@ export default function JLAttendance() {
   // -- Render --
   return (
     <div style={{ background:C.bg, minHeight:'100%' }}>
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`
+        @keyframes spin{to{transform:rotate(360deg)}}
+        @media (max-width: 639px) {
+          .jl-att-pagination-pages { display: none !important; }
+        }
+      `}</style>
 
       {/* Header */}
       <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', flexWrap:'wrap', gap:12, marginBottom:18 }}>
@@ -1071,7 +1078,7 @@ export default function JLAttendance() {
                   </div>
                   {/* Filters */}
                   <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:14 }}>
-                    <div style={{ position:'relative', flex:'1 1 180px', maxWidth:280 }}>
+                    <div style={{ position:'relative', flex:'1 1 100%', maxWidth:280 }}>
                       <span style={{ position:'absolute', left:10, top:'50%', transform:'translateY(-50%)', color:C.grey, pointerEvents:'none' }}>
                         <FiSearch size={14} />
                       </span>
@@ -1175,7 +1182,7 @@ export default function JLAttendance() {
                   <p style={{ margin:'0 0 14px', fontSize:12, color:C.grey }}>Permanent JL employee records from Google Sheets.</p>
                   {/* Filters */}
                   <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:14 }}>
-                    <div style={{ position:'relative', flex:'1 1 180px', maxWidth:280 }}>
+                    <div style={{ position:'relative', flex:'1 1 100%', maxWidth:280 }}>
                       <span style={{ position:'absolute', left:10, top:'50%', transform:'translateY(-50%)', color:C.grey, pointerEvents:'none' }}>
                         <FiSearch size={14} />
                       </span>

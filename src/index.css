@@ -4,6 +4,9 @@
 :root {
   --font-body:    'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-heading: 'Sora', 'DM Sans', ui-sans-serif, sans-serif;
+  --sidebar-full:      256px;
+  --sidebar-collapsed: 68px;
+  --topbar-h:          60px;
 }
 
 /* ── Apply to Tailwind base ──────────────────────────────────────────────── */
@@ -30,16 +33,731 @@
 
 /* ── Page transition ─────────────────────────────────────────────────────── */
 @keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-transition {
+  animation: page-enter 0.22s ease both;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE FOUNDATION
+   Breakpoints:
+     xs  < 480px   (small phones)
+     sm  480-767px (large phones / small tablets)
+     md  768-1023px (tablets)
+     lg  ≥ 1024px  (desktop — sidebar is pinned)
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Page content area padding ───────────────────────────────────────────── */
+/* AppLayout wraps content in a 24px padded div; shrink on mobile */
+@media (max-width: 767px) {
+  .page-transition {
+    padding: 16px !important;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+@media (max-width: 479px) {
+  .page-transition {
+    padding: 12px !important;
   }
 }
 
-.page-transition {
-  animation: page-enter 0.22s ease both;
+/* ── Topbar responsive ───────────────────────────────────────────────────── */
+@media (max-width: 479px) {
+  /* Compress topbar padding on tiny screens */
+  header {
+    padding: 0 12px !important;
+  }
+  /* Hide the "Active" status pill on xs */
+  .dlv-active-pill {
+    display: none !important;
+  }
+  /* Hide settings + profile icon buttons on xs (they're in the user dropdown) */
+  .dlv-topbar-settings-link,
+  .dlv-topbar-profile-link {
+    display: none !important;
+  }
+}
+@media (max-width: 767px) {
+  header {
+    padding: 0 16px !important;
+  }
+}
+
+/* ── Notification panel — full-width on mobile ───────────────────────────── */
+@media (max-width: 479px) {
+  /* NotificationPanel */
+  .dlv-notif-panel {
+    position: fixed !important;
+    right: 0 !important;
+    left: 0 !important;
+    top: var(--topbar-h) !important;
+    width: 100% !important;
+    border-radius: 0 0 14px 14px !important;
+    max-height: calc(100vh - var(--topbar-h)) !important;
+  }
+}
+
+/* ── Stat cards grid ─────────────────────────────────────────────────────── */
+/* Used in dashboards and many pages with flex-wrap stat rows */
+.dlv-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.dlv-stat-row > * {
+  flex: 1 1 160px;
+  min-width: 140px;
+}
+@media (max-width: 479px) {
+  .dlv-stat-row > * {
+    flex: 1 1 calc(50% - 7px);
+    min-width: 0;
+  }
+}
+
+/* ── Page header (title + action buttons row) ────────────────────────────── */
+.dlv-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.dlv-page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 639px) {
+  .dlv-page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dlv-page-header-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* ── Filter / toolbar bar ────────────────────────────────────────────────── */
+/* Rows that have search + filters + action buttons */
+.dlv-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 639px) {
+  .dlv-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dlv-toolbar > * {
+    width: 100%;
+  }
+  /* Keep small icon buttons their natural size */
+  .dlv-toolbar > button[style*="width: 36px"],
+  .dlv-toolbar > button[style*="width:36px"] {
+    width: 36px !important;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+}
+
+/* ── Tables — horizontally scrollable on small screens ───────────────────── */
+.dlv-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* Make sure all tables inside cards can scroll */
+table {
+  min-width: 480px;
+}
+/* But allow very simple small tables to stay compact */
+table.dlv-table-compact {
+  min-width: 0;
+}
+
+/* ── Cards / panels ──────────────────────────────────────────────────────── */
+/* Generic responsive card grid */
+.dlv-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+@media (max-width: 639px) {
+  .dlv-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Modal / drawer overlays ─────────────────────────────────────────────── */
+/* Full-width drawers on mobile, centered modals on desktop */
+.dlv-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0,0,0,0.45);
+}
+.dlv-modal-box {
+  background: #fff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+}
+@media (max-width: 479px) {
+  .dlv-modal {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .dlv-modal-box {
+    border-radius: 20px 20px 0 0;
+    max-width: 100%;
+    max-height: 92vh;
+  }
+}
+
+/* ── Form grids (2-col on desktop, 1-col on mobile) ──────────────────────── */
+.dlv-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 599px) {
+  .dlv-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Typography scale ────────────────────────────────────────────────────── */
+@media (max-width: 479px) {
+  /* Dashboard greeting */
+  h1[style*="font-size: 26px"],
+  h1[style*="fontSize: 26"] {
+    font-size: 20px !important;
+  }
+}
+
+/* ── Inline-style overrides for common dashboard/page patterns ───────────── */
+
+/* Stat cards in dashboard — 2 per row on mobile */
+@media (max-width: 639px) {
+  /* Target the flex stat row in AdminDashboard */
+  div[style*="flex: '1 1 160px'"],
+  div[style*="flex:\"1 1 160px\""] {
+    flex: 1 1 calc(50% - 8px) !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Responsive grid rows (auto-fit) — collapse to 1 col on xs */
+@media (max-width: 479px) {
+  div[style*="grid-template-columns: repeat(auto-fit"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+@media (max-width: 639px) {
+  div[style*="grid-template-columns: repeat(auto-fit,minmax(340px"] {
+    grid-template-columns: 1fr !important;
+  }
+  div[style*="grid-template-columns: repeat(auto-fit,minmax(280px"] {
+    grid-template-columns: 1fr !important;
+  }
+  div[style*="grid-template-columns: repeat(auto-fit,minmax(300px"] {
+    grid-template-columns: 1fr !important;
+  }
+  div[style*="grid-template-columns: repeat(auto-fit,minmax(320px"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Dashboard header controls row — stack on mobile */
+@media (max-width: 639px) {
+  div[style*="display: 'flex'"][style*="alignItems: 'flex-start'"][style*="justifyContent: 'space-between'"][style*="flexWrap: 'wrap'"],
+  div[style*="display:flex"][style*="align-items:flex-start"][style*="justify-content:space-between"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+}
+
+/* Make all overflowX:auto table wrappers work on mobile */
+div[style*="overflowX: 'auto'"],
+div[style*="overflow-x: auto"],
+div[style*="overflowX:auto"] {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Table minimum widths — allow scroll on small screens */
+@media (max-width: 767px) {
+  table {
+    min-width: 420px;
+  }
+}
+@media (max-width: 479px) {
+  table {
+    min-width: 360px;
+    font-size: 12px !important;
+  }
+  th, td {
+    padding: 8px 10px !important;
+  }
+}
+
+/* ── Login page ───────────────────────────────────────────────────────────── */
+@media (max-width: 479px) {
+  .dlv-card {
+    padding: 32px 20px 28px !important;
+    margin: 0 8px !important;
+    border-radius: 16px !important;
+  }
+  .dlv-title {
+    font-size: 1.35rem !important;
+  }
+}
+
+/* ── Topbar breadcrumb — shorten on mobile ───────────────────────────────── */
+@media (max-width: 479px) {
+  /* Hide the parent segment, keep only the page name */
+  .dlv-breadcrumb-parent,
+  .dlv-breadcrumb-sep {
+    display: none !important;
+  }
+}
+
+/* ── Sidebar mobile: hide the desktop collapse toggle ───────────────────── */
+/* On mobile the sidebar is always full-width, no need to collapse */
+@media (max-width: 1023px) {
+  /* The collapse toggle button inside sidebar */
+  .dlv-sidebar-collapse-btn {
+    display: none !important;
+  }
+}
+
+/* ── Topbar hamburger — only show on mobile ──────────────────────────────── */
+@media (min-width: 1024px) {
+  .dlv-hamburger {
+    display: none !important;
+  }
+}
+
+/* ── User name/role in topbar — hide on small ────────────────────────────── */
+@media (max-width: 639px) {
+  .dlv-topbar-username {
+    display: none !important;
+  }
+}
+
+/* ── Responsive padding helpers ──────────────────────────────────────────── */
+/* Applied to main page containers */
+@media (max-width: 767px) {
+  div[style*="padding: '24px'"],
+  div[style*="padding:24px"],
+  div[style*="padding: 24px"] {
+    padding: 16px !important;
+  }
+}
+@media (max-width: 479px) {
+  div[style*="padding: '24px'"],
+  div[style*="padding:24px"],
+  div[style*="padding: 24px"] {
+    padding: 12px !important;
+  }
+}
+
+/* ── Card padding reduce on mobile ───────────────────────────────────────── */
+@media (max-width: 479px) {
+  div[style*="padding: '18px 20px'"],
+  div[style*="padding: 18px 20px"] {
+    padding: 14px !important;
+  }
+}
+
+/* ── Badge/pill wrap ─────────────────────────────────────────────────────── */
+span[style*="whiteSpace: 'nowrap'"],
+span[style*="white-space: nowrap"] {
+  white-space: normal;
+}
+
+/* ── Flex rows that should wrap on mobile ────────────────────────────────── */
+@media (max-width: 639px) {
+  div[style*="display: 'flex'"][style*="gap: 10"],
+  div[style*="display: flex"][style*="gap: 10"] {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Support / billing / operations tables ───────────────────────────────── */
+/* These pages use large inner tables; ensure they scroll */
+@media (max-width: 1023px) {
+  .dlv-data-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dlv-data-table-wrap table {
+    min-width: 640px;
+  }
+}
+
+/* ── Page-specific heading sizes ─────────────────────────────────────────── */
+@media (max-width: 479px) {
+  h1 { font-size: 1.3rem !important; }
+  h2 { font-size: 1.1rem !important; }
+}
+
+/* ── Buttons — full width on xs in toolbar stacks ───────────────────────── */
+@media (max-width: 479px) {
+  button[style*="padding: '8px 18px'"],
+  a[style*="padding: '8px 18px'"] {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── Settings tabs — scroll horizontally on mobile ───────────────────────── */
+.dlv-settings-tabs {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.dlv-settings-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Error / unauthorised pages ──────────────────────────────────────────── */
+@media (max-width: 479px) {
+  div[style*="padding: '80px 24px'"] {
+    padding: 48px 16px !important;
+  }
+}
+
+/* ── Donut chart — shrink on small ───────────────────────────────────────── */
+@media (max-width: 479px) {
+  svg[style*="width: 160px"] {
+    width: 120px !important;
+    height: 120px !important;
+  }
+}
+
+/* ── Today's breakdown card — stack donut + legend ───────────────────────── */
+@media (max-width: 479px) {
+  div[style*="display: 'flex'"][style*="alignItems: 'center'"][style*="gap: 24"] {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+  }
+}
+
+/* ── Summary mini-cards in task tracker, billing etc ─────────────────────── */
+@media (max-width: 479px) {
+  div[style*="grid-template-columns: '1fr 1fr'"],
+  div[style*="gridTemplateColumns: '1fr 1fr'"],
+  div[style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: 1fr 1fr !important; /* keep 2-col for small summary pills */
+  }
+}
+
+/* ── Responsive table column hiding ─────────────────────────────────────── */
+/* Hide less-important columns on small screens — pages can opt-in */
+@media (max-width: 639px) {
+  .col-hide-mobile { display: none !important; }
+}
+@media (max-width: 1023px) {
+  .col-hide-tablet { display: none !important; }
+}
+
+/* ── Focus ring override for inputs on mobile ────────────────────────────── */
+@media (max-width: 767px) {
+  input, select, textarea {
+    font-size: 16px !important; /* prevents iOS zoom on focus */
+  }
+}
+
+/* ── Toast notifications — left aligned and full-width on mobile ─────────── */
+@media (max-width: 479px) {
+  .dlv-toasts {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 16px !important;
+  }
+  .dlv-toasts > div {
+    min-width: 0 !important;
+    width: 100%;
+  }
+}
+
+/* ── Topbar right section — reduce gap on mobile ─────────────────────────── */
+@media (max-width: 479px) {
+  .dlv-topbar-right {
+    gap: 4px !important;
+  }
+}
+
+/* ── Large number stat in cards — shrink on mobile ───────────────────────── */
+@media (max-width: 479px) {
+  p[style*="fontSize: 28"],
+  p[style*="font-size: 28px"] {
+    font-size: 22px !important;
+  }
+  p[style*="fontSize: 26"],
+  p[style*="font-size: 26px"] {
+    font-size: 20px !important;
+  }
+}
+
+/* ── Overflow safety — global ────────────────────────────────────────────── */
+* {
+  max-width: 100%;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+pre, code {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ADMIN DASHBOARD — specific responsive fixes
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* Stat card row in AdminDashboard uses flex + wrap — force 2-col on mobile */
+@media (max-width: 639px) {
+  /* Target the outer flex row that holds StatCards */
+  .dlv-stats-flex > div {
+    flex: 1 1 calc(50% - 8px) !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Dashboard header: greeting + controls — stack on mobile */
+@media (max-width: 639px) {
+  .dlv-dash-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .dlv-dash-controls {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .dlv-dash-controls > * {
+    width: 100% !important;
+  }
+  .dlv-dash-controls select,
+  .dlv-dash-controls input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ALL PAGES — table wrappers
+═══════════════════════════════════════════════════════════════════════════ */
+/* Any div directly wrapping a table must scroll on mobile */
+div:has(> table) {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ATTENDANCE PAGES (FE / JL)
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 639px) {
+  /* Filter bar in attendance pages */
+  .dlv-att-filters {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  .dlv-att-filters > * {
+    width: 100% !important;
+  }
+  /* Card grid with employee cards */
+  .dlv-att-card-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   USER MANAGEMENT
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 639px) {
+  .dlv-user-toolbar {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .dlv-user-toolbar > * {
+    width: 100% !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BILLING PAGES
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 639px) {
+  /* Summary cards in billing — 2-up grid */
+  .dlv-billing-summary {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  /* Tab row in billing */
+  .dlv-billing-tabs {
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .dlv-billing-tabs::-webkit-scrollbar { display: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SUPPORT PAGES
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 639px) {
+  .dlv-support-filters {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .dlv-support-filters > * {
+    width: 100% !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SETTINGS PAGE
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  /* 2-col settings layout → single column */
+  .dlv-settings-layout {
+    flex-direction: column !important;
+  }
+  .dlv-settings-nav {
+    width: 100% !important;
+    border-right: none !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    flex-direction: row !important;
+    overflow-x: auto;
+    padding-bottom: 0 !important;
+  }
+  .dlv-settings-nav button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROFILE PAGE
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 639px) {
+  .dlv-profile-layout {
+    flex-direction: column !important;
+  }
+  .dlv-profile-sidebar {
+    width: 100% !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PUBLIC FORMS (no sidebar — standalone pages)
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 479px) {
+  .dlv-public-form-card {
+    padding: 24px 16px !important;
+    margin: 8px !important;
+    border-radius: 16px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAGINATION controls
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 479px) {
+  .dlv-pagination {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    justify-content: center !important;
+  }
+  /* Show only prev/next + current on xs, hide numbered pages */
+  .dlv-page-num-btn { display: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MODALS / DRAWERS
+═══════════════════════════════════════════════════════════════════════════ */
+/* Any fixed overlay div with high z-index that contains a card */
+@media (max-width: 479px) {
+  div[style*="position: 'fixed'"][style*="inset: 0"],
+  div[style*="position:fixed"][style*="inset:0"] {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+  /* Inner modal box */
+  div[style*="border-radius: 16px"][style*="max-width: 540px"],
+  div[style*="border-radius: 16px"][style*="max-width: 480px"],
+  div[style*="border-radius: 16px"][style*="max-width: 520px"] {
+    max-width: 100% !important;
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 92vh !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REPORTS PAGE
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 639px) {
+  .dlv-reports-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .dlv-reports-filters {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ROLES & PERMISSIONS
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  .dlv-roles-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   OPERATIONS / FIELD REPORTS / INVENTORY
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 639px) {
+  .dlv-ops-filters {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .dlv-ops-filters > * {
+    width: 100% !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   iOS INPUT ZOOM FIX (already in index.css but re-assert for safety)
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="date"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }

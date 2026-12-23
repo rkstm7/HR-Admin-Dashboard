@@ -409,6 +409,17 @@ export default function AdminDashboard({ user }) {
   /* ── Render ── */
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <style>{`
+        @media (max-width: 639px) {
+          .dash-controls { flex-direction: column; align-items: stretch !important; }
+          .dash-controls select, .dash-controls a { width: 100%; box-sizing: border-box; justify-content: center; }
+          .dash-row2 { grid-template-columns: 1fr !important; }
+          .dash-row3 { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 1023px) and (min-width: 640px) {
+          .dash-row3 { grid-template-columns: 1fr 1fr !important; }
+        }
+      `}</style>
 
       {/* ── Page header ── */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 }}>
@@ -420,7 +431,7 @@ export default function AdminDashboard({ user }) {
         </div>
 
         {/* Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div className="dash-controls" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           {/* Center select — dynamic from GSheet */}
           <div style={{ position: 'relative' }}>
             <select value={center} onChange={e => setCenter(e.target.value)}
@@ -462,7 +473,7 @@ export default function AdminDashboard({ user }) {
       </div>
 
       {/* ── Row 2: Attendance chart + Today's breakdown ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))', gap: 16 }}>
+      <div className="dash-row2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))', gap: 16 }}>
 
         {/* Attendance overview */}
         <Card>
@@ -529,7 +540,7 @@ export default function AdminDashboard({ user }) {
       </div>
 
       {/* ── Row 3: Center table + Task tracker + Billing ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 16 }}>
+      <div className="dash-row3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 16 }}>
 
         {/* Center-wise manpower */}
         <Card>

@@ -48,7 +48,7 @@ export default function AppLayout() {
           onToggleCollapse={() => setCollapsed(v => !v)}
         />
 
-        <main style={{ flex: 1, overflowY: 'auto' }}>
+        <main style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
           <div
             key={location.pathname}
             className="page-transition"

@@ -82,7 +82,7 @@ function NotificationPanel({ onClose }) {
   }
 
   return (
-    <div ref={ref} style={{
+    <div ref={ref} className="dlv-notif-panel" style={{
       position: 'absolute', right: 0, top: 'calc(100% + 10px)',
       width: 360, background: '#fff',
       border: '1px solid #e5e7eb', borderRadius: 14,
@@ -357,32 +357,33 @@ export default function Topbar({ onMenuClick }) {
     }}>
 
       {/* ── Left: hamburger + breadcrumb ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <button onClick={onMenuClick} className="lg:hidden"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: '#6b7280' }}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+        {/* Hamburger — only on mobile, hidden on lg+ via CSS */}
+        <button onClick={onMenuClick}
+          className="dlv-hamburger"
+          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: '#6b7280', flexShrink: 0 }}
           aria-label="Open sidebar">
           <Ico d={IC.menu} size={20} sw={2} />
         </button>
 
         {/* Breadcrumb */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 14, color: '#9ca3af', fontWeight: 500 }}>{breadParent}</span>
-          <span style={{ color: '#e5e7eb', fontSize: 14 }}>/</span>
-          <span style={{ fontSize: 14, color: '#111827', fontWeight: 700 }}>{breadPage}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, overflow: 'hidden' }}>
+          <span className="dlv-breadcrumb-parent" style={{ fontSize: 14, color: '#9ca3af', fontWeight: 500, whiteSpace: 'nowrap' }}>{breadParent}</span>
+          <span className="dlv-breadcrumb-sep" style={{ color: '#e5e7eb', fontSize: 14, flexShrink: 0 }}>/</span>
+          <span style={{ fontSize: 14, color: '#111827', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{breadPage}</span>
         </div>
       </div>
 
       {/* ── Right: active pulse + notif bell + user ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div className="dlv-topbar-right" style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
 
-        {/* ── Active pulse indicator ── */}
-        <div style={{
+        {/* ── Active pulse indicator — hidden on xs via CSS ── */}
+        <div className="dlv-active-pill" style={{
           display: 'flex', alignItems: 'center', gap: 7,
           padding: '5px 12px', borderRadius: 20,
           background: '#f0fdf4', border: '1px solid #bbf7d0',
           marginRight: 4,
         }}>
-          {/* Pulsing dot */}
           <span style={{ position: 'relative', display: 'inline-flex', width: 8, height: 8 }}>
             <span style={{
               position: 'absolute', inset: 0,
@@ -406,8 +407,9 @@ export default function Topbar({ onMenuClick }) {
           `}</style>
         </div>
 
-        {/* ── Settings icon link ── */}
+        {/* ── Settings icon link — hidden on xs via CSS ── */}
         <Link to="/settings" title="Settings"
+          className="dlv-topbar-settings-link"
           style={{
             width: 36, height: 36, borderRadius: 9,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -425,8 +427,9 @@ export default function Topbar({ onMenuClick }) {
           <Ico d={IC.settings} size={17} sw={1.8} color="currentColor" />
         </Link>
 
-        {/* ── Profile icon link ── */}
+        {/* ── Profile icon link — hidden on xs via CSS ── */}
         <Link to="/profile" title="Admin Profile"
+          className="dlv-topbar-profile-link"
           style={{
             width: 36, height: 36, borderRadius: 9,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -462,7 +465,6 @@ export default function Topbar({ onMenuClick }) {
             onMouseLeave={e => { if (!showNotif) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#6b7280'; } }}
           >
             <Ico d={IC.bell} size={18} sw={1.8} color="currentColor" />
-            {/* Badge */}
             {unreadCount > 0 && (
               <span style={{
                 position: 'absolute', top: 4, right: 4,
@@ -484,7 +486,7 @@ export default function Topbar({ onMenuClick }) {
         </div>
 
         {/* ── Divider ── */}
-        <div style={{ width: 1, height: 24, background: '#e5e7eb', margin: '0 2px' }} />
+        <div style={{ width: 1, height: 24, background: '#e5e7eb', margin: '0 2px', flexShrink: 0 }} />
 
         {/* ── User button ── */}
         <div ref={userRef} style={{ position: 'relative' }}>
@@ -507,8 +509,8 @@ export default function Topbar({ onMenuClick }) {
               fontSize: 12.5, fontWeight: 800,
             }}>{initials}</div>
 
-            {/* Name + role — hidden on small screens */}
-            <div style={{ textAlign: 'left', lineHeight: 1.3 }} className="hidden sm:block">
+            {/* Name + role — hidden on small screens via CSS class */}
+            <div className="dlv-topbar-username" style={{ textAlign: 'left', lineHeight: 1.3 }}>
               <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: '#111827', whiteSpace: 'nowrap' }}>
                 {user?.name || 'User'}
               </p>

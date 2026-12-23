@@ -209,6 +209,12 @@ export default function PublicLinks() {
 
   return (
     <div style={{ background: C.bg, minHeight: '100%' }}>
+      <style>{`
+        @media (max-width: 639px) {
+          .pl-top-grid { grid-template-columns: 1fr !important; }
+          .pl-pagination-pages { display: none !important; }
+        }
+      `}</style>
 
       {/* ── Page header ── */}
       <div style={{ marginBottom: 22 }}>
@@ -217,7 +223,7 @@ export default function PublicLinks() {
       </div>
 
       {/* ── Top 2-column cards ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
+      <div className="pl-top-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
 
         {/* FE Card */}
         <div style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 14, padding: 22, boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}>

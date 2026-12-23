@@ -104,12 +104,14 @@ function Pagination({ page, total, perPage, onChange }) {
           style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${C.border}`, background: '#f9fafb', cursor: page <= 1 ? 'not-allowed' : 'pointer', color: page <= 1 ? '#d1d5db' : C.dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <FiChevronLeft size={14} />
         </button>
-        {Array.from({ length: pages }, (_, i) => i + 1).map(p => (
-          <button key={p} onClick={() => onChange(p)}
-            style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${p === page ? C.red : C.border}`, background: p === page ? C.red : '#f9fafb', color: p === page ? '#fff' : C.dark, cursor: 'pointer', fontWeight: p === page ? 700 : 400, fontSize: 13 }}>
-            {p}
-          </button>
-        ))}
+        <span className="jl-pagination-pages" style={{ display: 'flex', gap: 4 }}>
+          {Array.from({ length: pages }, (_, i) => i + 1).map(p => (
+            <button key={p} onClick={() => onChange(p)}
+              style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${p === page ? C.red : C.border}`, background: p === page ? C.red : '#f9fafb', color: p === page ? '#fff' : C.dark, cursor: 'pointer', fontWeight: p === page ? 700 : 400, fontSize: 13 }}>
+              {p}
+            </button>
+          ))}
+        </span>
         <button onClick={() => onChange(page + 1)} disabled={page >= pages}
           style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${C.border}`, background: '#f9fafb', cursor: page >= pages ? 'not-allowed' : 'pointer', color: page >= pages ? '#d1d5db' : C.dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <FiChevronRight size={14} />
@@ -258,11 +260,22 @@ export default function JLSupport() {
     navigator.clipboard.writeText(`${window.location.origin}/support/jl-support`).then(() => push('JL support link copied!'));
   }
 
-  const COLS = ['Request ID', 'Employee Name', 'Worker Type', 'Center', 'Attendance Date', 'Issue', 'Status', 'Actions'];
+  const COLS = [
+    { label: 'Request ID' }, { label: 'Employee Name' }, { label: 'Worker Type' },
+    { label: 'Center' }, { label: 'Attendance Date', className: 'jl-col-date' },
+    { label: 'Issue' }, { label: 'Status' }, { label: 'Actions' },
+  ];
 
   return (
     <div style={{ background: C.bg, minHeight: '100%' }}>
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .jl-col-date { display: table-cell; }
+        @media (max-width: 639px) {
+          .jl-col-date { display: none !important; }
+          .jl-pagination-pages { display: none !important; }
+        }
+      `}</style>
 
       {/* ── Page header ── */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
@@ -270,7 +283,7 @@ export default function JLSupport() {
           <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: C.dark }}>JL Support</h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: C.grey }}>Review attendance issues reported by Jumbo Loaders.</p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button onClick={exportCSV}
             style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 8, border: `1px solid ${C.border}`, background: '#fff', color: C.dark, fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
             <FiDownload size={14} /> Export CSV
@@ -318,7 +331,7 @@ export default function JLSupport() {
 
         {/* Filters */}
         <div style={{ padding: '14px 16px', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', borderBottom: `1px solid ${C.border}` }}>
-          <div style={{ position: 'relative', flex: '1 1 200px', maxWidth: 280 }}>
+          <div style={{ position: 'relative', flex: '1 1 100%', maxWidth: 280 }}>
             <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: C.grey }}><FiSearch size={14} /></span>
             <input style={{ ...inp, paddingLeft: 32 }} placeholder="Search request ID or employee name" value={search} onChange={e => setSearch(e.target.value)} />
           </div>
@@ -363,7 +376,7 @@ export default function JLSupport() {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr style={{ background: '#f9fafb', borderBottom: `1px solid ${C.border}` }}>
-                    {COLS.map(h => <th key={h} style={{ padding: '11px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: C.grey, textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>{h}</th>)}
+                    {COLS.map(h => <th key={h.label} className={h.className || ''} style={{ padding: '11px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: C.grey, textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>{h.label}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -384,7 +397,7 @@ export default function JLSupport() {
                       <td style={{ padding: '10px 14px', fontWeight: 500, color: C.dark }}>{r.employeeName}</td>
                       <td style={{ padding: '10px 14px' }}><WorkerBadge type={r.workerType} /></td>
                       <td style={{ padding: '10px 14px', color: C.grey }}>{r.center}</td>
-                      <td style={{ padding: '10px 14px', color: C.grey, whiteSpace: 'nowrap' }}>{r.attendanceDate}</td>
+                      <td className="jl-col-date" style={{ padding: '10px 14px', color: C.grey, whiteSpace: 'nowrap' }}>{r.attendanceDate}</td>
                       <td style={{ padding: '10px 14px', color: C.grey }}>{r.issue}</td>
                       <td style={{ padding: '10px 14px' }}><StatusBadge status={r.status} /></td>
                       <td style={{ padding: '10px 14px' }}>

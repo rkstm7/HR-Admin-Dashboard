@@ -93,6 +93,8 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
             transform: ${mobileOpen ? 'translateX(0)' : 'translateX(-100%)'} !important;
           }
         }
+        /* Sidebar itself is scrollable on short screens */
+        .dlv-sidebar { overflow-y: auto; overflow-x: hidden; }
         .dlv-nav-item { position: relative; }
         .dlv-tooltip {
           display: none; position: absolute;
@@ -112,6 +114,13 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
           transition: max-height 0.22s ease, opacity 0.22s ease;
         }
         @keyframes dlv-spin { to { transform: rotate(360deg); } }
+        /* Bigger touch targets on mobile */
+        @media (max-width: 1023px) {
+          .dlv-nav-item a,
+          .dlv-nav-item button {
+            min-height: 44px;
+          }
+        }
       `}</style>
 
       <aside className="dlv-sidebar" style={{
@@ -146,6 +155,7 @@ export default function Sidebar({ mobileOpen, onMobileClose, collapsed, onToggle
           )}
           <button onClick={onToggleCollapse}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="dlv-sidebar-collapse-btn"
             style={{
               display:'flex', alignItems:'center', justifyContent:'center',
               width:26, height:26, borderRadius:6, border:'1px solid #e5e7eb',

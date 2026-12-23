@@ -116,12 +116,14 @@ function Pagination({ page, total, perPage, onChange }) {
           style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${C.border}`, background: '#f9fafb', cursor: page <= 1 ? 'not-allowed' : 'pointer', color: page <= 1 ? '#d1d5db' : C.dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <FiChevronLeft size={14} />
         </button>
-        {pageNums.map(p => (
-          <button key={p} onClick={() => onChange(p)}
-            style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${p === page ? C.red : C.border}`, background: p === page ? C.red : '#f9fafb', color: p === page ? '#fff' : C.dark, cursor: 'pointer', fontWeight: p === page ? 700 : 400, fontSize: 13 }}>
-            {p}
-          </button>
-        ))}
+        <span className="ar-pagination-pages" style={{ display: 'flex', gap: 4 }}>
+          {pageNums.map(p => (
+            <button key={p} onClick={() => onChange(p)}
+              style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${p === page ? C.red : C.border}`, background: p === page ? C.red : '#f9fafb', color: p === page ? '#fff' : C.dark, cursor: 'pointer', fontWeight: p === page ? 700 : 400, fontSize: 13 }}>
+              {p}
+            </button>
+          ))}
+        </span>
         <button onClick={() => onChange(page + 1)} disabled={page >= pages}
           style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${C.border}`, background: '#f9fafb', cursor: page >= pages ? 'not-allowed' : 'pointer', color: page >= pages ? '#d1d5db' : C.dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <FiChevronRight size={14} />
@@ -298,11 +300,22 @@ export default function AllRequests() {
     push('CSV exported.');
   }
 
-  const TABLE_COLS = ['Request ID', 'Employee Name', 'Type', 'Center', 'Attendance Date', 'Issue', 'Status', 'Actions'];
+  const TABLE_COLS = [
+    { label: 'Request ID' }, { label: 'Employee Name' }, { label: 'Type' },
+    { label: 'Center' }, { label: 'Attendance Date', className: 'ar-col-submitted' },
+    { label: 'Issue' }, { label: 'Status' }, { label: 'Actions' },
+  ];
 
   return (
     <div style={{ background: C.bg, minHeight: '100%' }}>
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .ar-col-submitted { display: table-cell; }
+        @media (max-width: 639px) {
+          .ar-col-submitted { display: none !important; }
+          .ar-pagination-pages { display: none !important; }
+        }
+      `}</style>
 
       {/* ── Page header ── */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
@@ -363,7 +376,7 @@ export default function AllRequests() {
         {/* Filters */}
         <div style={{ padding: '14px 16px', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', borderBottom: `1px solid ${C.border}` }}>
           {/* Search */}
-          <div style={{ position: 'relative', flex: '1 1 200px', maxWidth: 280 }}>
+          <div style={{ position: 'relative', flex: '1 1 100%', maxWidth: 280 }}>
             <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: C.grey }}>
               <FiSearch size={14} />
             </span>
@@ -439,8 +452,8 @@ export default function AllRequests() {
                 <thead>
                   <tr style={{ background: '#f9fafb', borderBottom: `1px solid ${C.border}` }}>
                     {TABLE_COLS.map(h => (
-                      <th key={h} style={{ padding: '11px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: C.grey, textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
-                        {h}
+                      <th key={h.label} className={h.className || ''} style={{ padding: '11px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: C.grey, textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
+                        {h.label}
                       </th>
                     ))}
                   </tr>
@@ -471,7 +484,7 @@ export default function AllRequests() {
                       <td style={{ padding: '10px 14px', fontWeight: 500, color: C.dark }}>{r.employeeName}</td>
                       <td style={{ padding: '10px 14px' }}><TypeBadge type={r.type} /></td>
                       <td style={{ padding: '10px 14px', color: C.grey }}>{r.center}</td>
-                      <td style={{ padding: '10px 14px', color: C.grey, whiteSpace: 'nowrap' }}>{r.attendanceDate}</td>
+                      <td className="ar-col-submitted" style={{ padding: '10px 14px', color: C.grey, whiteSpace: 'nowrap' }}>{r.attendanceDate}</td>
                       <td style={{ padding: '10px 14px', color: C.grey }}>{r.issue}</td>
                       <td style={{ padding: '10px 14px' }}><StatusBadge status={r.status} /></td>
                       <td style={{ padding: '10px 14px' }}>
